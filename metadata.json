@@ -1,0 +1,6 @@
+{
+  "name": "StudySprint",
+  "description": "AI-powered study companion for Class 10, 1st PUC, and 2nd PUC students with OpenRouter AI tutoring, quizzes, Lock In OCR revision, textbook solutions, YouTube learning, notes, focus timers, and gamification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

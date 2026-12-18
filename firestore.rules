@@ -1,0 +1,283 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             data.email is string && data.email.size() <= 160 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.board in ['KARNATAKA', 'CBSE', 'NCERT'] &&
+             data.academicLevel in ['CLASS_10', 'FIRST_PUC', 'SECOND_PUC'] &&
+             data.stream in ['NONE', 'SCIENCE', 'COMMERCE', 'ARTS'] &&
+             data.subjects is list && data.subjects.size() <= 20 &&
+             (data.subjects.size() == 0 || data.subjects[0] is string) &&
+             data.onboarded is bool &&
+             data.xp is int && data.xp >= 0 &&
+             data.level is int && data.level >= 1 &&
+             data.streakDays is int && data.streakDays >= 0 &&
+             (!('lastStudyDate' in data) || data.lastStudyDate == null || (data.lastStudyDate is string && data.lastStudyDate.size() <= 32)) &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 600 &&
+             data.todayFocusMinutes is int && data.todayFocusMinutes >= 0 &&
+             (!('lastSubject' in data) || data.lastSubject == null || (data.lastSubject is string && data.lastSubject.size() <= 80)) &&
+             (!('lastChapter' in data) || data.lastChapter == null || (data.lastChapter is string && data.lastChapter.size() <= 120));
+    }
+
+    function isValidStudyNote(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.chapter is string && data.chapter.size() <= 120 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.content is string && data.content.size() <= 40000 &&
+             data.noteType is string && data.noteType.size() >= 1 && data.noteType.size() <= 40 &&
+             data.tags is list && data.tags.size() <= 10 &&
+             (data.tags.size() == 0 || data.tags[0] is string);
+    }
+
+    function isValidQuizSession(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.mode in ['RANDOM', 'BOSS_BATTLE', 'LOCK_IN'] &&
+             data.board in ['KARNATAKA', 'CBSE', 'NCERT'] &&
+             data.academicLevel in ['CLASS_10', 'FIRST_PUC', 'SECOND_PUC'] &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.chapter is string && data.chapter.size() <= 120 &&
+             data.difficulty in ['EASY', 'MEDIUM', 'HARD', 'EXAM'] &&
+             data.score is int && data.score >= 0 &&
+             data.totalQuestions is int && data.totalQuestions >= 0 &&
+             data.accuracyPercent is int && data.accuracyPercent >= 0 && data.accuracyPercent <= 100 &&
+             data.xpEarned is int && data.xpEarned >= 0 &&
+             data.weakTopics is list && data.weakTopics.size() <= 20 &&
+             (data.weakTopics.size() == 0 || data.weakTopics[0] is string) &&
+             data.mistakesJson is string && data.mistakesJson.size() <= 20000;
+    }
+
+    function isValidWeakTopic(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.chapter is string && data.chapter.size() <= 120 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 160 &&
+             data.missCount is int && data.missCount >= 1;
+    }
+
+    function isValidLockInUpload(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160 &&
+             data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 80 &&
+             data.extractedText is string && data.extractedText.size() <= 40000 &&
+             data.detectedSubject is string && data.detectedSubject.size() <= 80 &&
+             data.detectedChapter is string && data.detectedChapter.size() <= 120 &&
+             data.questionNumbering is string && data.questionNumbering.size() <= 500;
+    }
+
+    function isValidAiMessage(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.channel in ['TUTOR', 'VOICE', 'ANIMATED', 'LOCK_IN'] &&
+             data.conversationId is string && data.conversationId.size() <= 100 &&
+             data.role in ['user', 'assistant'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 30000 &&
+             data.modelUsed is string && data.modelUsed.size() <= 120 &&
+             data.attachmentLabel is string && data.attachmentLabel.size() <= 200 &&
+             data.aiGenerated is bool;
+    }
+
+    function isValidFocusSession(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.modeType in ['POMODORO', 'SHORT_BREAK', 'LONG_BREAK', 'CUSTOM'] &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 240 &&
+             data.subject is string && data.subject.size() <= 80 &&
+             data.completed is bool;
+    }
+
+    function isValidYouTubeEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.externalId is string && data.externalId.size() >= 1 && data.externalId.size() <= 120 &&
+             data.kind in ['video', 'channel', 'playlist'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 240 &&
+             data.channelTitle is string && data.channelTitle.size() <= 160 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.thumbnailUrl is string && data.thumbnailUrl.size() <= 500 &&
+             data.publishedAt is string && data.publishedAt.size() <= 40 &&
+             data.url is string && data.url.size() <= 500 &&
+             data.boardContext is string && data.boardContext.size() <= 120 &&
+             data.saved is bool &&
+             data.watched is bool;
+    }
+
+    function isValidCognitiveScore(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.exerciseType is string && data.exerciseType.size() >= 1 && data.exerciseType.size() <= 40 &&
+             data.score is int && data.score >= 0 &&
+             data.maxScore is int && data.maxScore >= 1 &&
+             data.reactionMs is int && data.reactionMs >= 0;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'board', 'academicLevel', 'stream', 'subjects', 'onboarded', 'xp', 'level', 'streakDays', 'dailyGoalMinutes', 'todayFocusMinutes', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'board', 'academicLevel', 'stream', 'subjects', 'onboarded', 'xp', 'level', 'streakDays', 'lastStudyDate', 'dailyGoalMinutes', 'todayFocusMinutes', 'lastSubject', 'lastChapter', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().email == existing().email &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'board', 'academicLevel', 'stream', 'subjects', 'onboarded', 'xp', 'level', 'streakDays', 'lastStudyDate', 'dailyGoalMinutes', 'todayFocusMinutes', 'lastSubject', 'lastChapter', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'subject', 'chapter', 'title', 'content', 'noteType', 'tags', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subject', 'chapter', 'title', 'content', 'noteType', 'tags', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidStudyNote(incoming());
+        allow update: if isOwner(userId) && isValidId(noteId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidStudyNote(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'chapter', 'title', 'content', 'noteType', 'tags', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /quiz_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId) &&
+                         incoming().keys().hasAll(['userId', 'mode', 'board', 'academicLevel', 'subject', 'chapter', 'difficulty', 'score', 'totalQuestions', 'accuracyPercent', 'xpEarned', 'weakTopics', 'mistakesJson', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'mode', 'board', 'academicLevel', 'subject', 'chapter', 'difficulty', 'score', 'totalQuestions', 'accuracyPercent', 'xpEarned', 'weakTopics', 'mistakesJson', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidQuizSession(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /weak_topics/{topicId} {
+        allow get: if isOwner(userId) && isValidId(topicId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(topicId) &&
+                         incoming().keys().hasAll(['userId', 'subject', 'chapter', 'topic', 'missCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subject', 'chapter', 'topic', 'missCount', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidWeakTopic(incoming());
+        allow update: if isOwner(userId) && isValidId(topicId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidWeakTopic(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['missCount', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(topicId);
+      }
+
+      match /lock_in_uploads/{uploadId} {
+        allow get: if isOwner(userId) && isValidId(uploadId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(uploadId) &&
+                         incoming().keys().hasAll(['userId', 'fileName', 'mimeType', 'extractedText', 'detectedSubject', 'detectedChapter', 'questionNumbering', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fileName', 'mimeType', 'extractedText', 'detectedSubject', 'detectedChapter', 'questionNumbering', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLockInUpload(incoming());
+        allow update: if isOwner(userId) && isValidId(uploadId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLockInUpload(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['extractedText', 'detectedSubject', 'detectedChapter', 'questionNumbering', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(uploadId);
+      }
+
+      match /ai_messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(messageId) &&
+                         incoming().keys().hasAll(['userId', 'channel', 'conversationId', 'role', 'content', 'modelUsed', 'attachmentLabel', 'aiGenerated', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'channel', 'conversationId', 'role', 'content', 'modelUsed', 'attachmentLabel', 'aiGenerated', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidAiMessage(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /focus_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId) &&
+                         incoming().keys().hasAll(['userId', 'modeType', 'durationMinutes', 'subject', 'completed', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'modeType', 'durationMinutes', 'subject', 'completed', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidFocusSession(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /youtube_entries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(entryId) &&
+                         incoming().keys().hasAll(['userId', 'externalId', 'kind', 'title', 'channelTitle', 'description', 'thumbnailUrl', 'publishedAt', 'url', 'boardContext', 'saved', 'watched', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'externalId', 'kind', 'title', 'channelTitle', 'description', 'thumbnailUrl', 'publishedAt', 'url', 'boardContext', 'saved', 'watched', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidYouTubeEntry(incoming());
+        allow update: if isOwner(userId) && isValidId(entryId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().externalId == existing().externalId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidYouTubeEntry(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['saved', 'watched', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /cognitive_scores/{scoreId} {
+        allow get: if isOwner(userId) && isValidId(scoreId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(scoreId) &&
+                         incoming().keys().hasAll(['userId', 'exerciseType', 'score', 'maxScore', 'reactionMs', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'exerciseType', 'score', 'maxScore', 'reactionMs', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidCognitiveScore(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(scoreId);
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile, academic board/class/stream/subjects, XP, streak, and daily focus progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "board": { "type": "string", "enum": ["KARNATAKA", "CBSE", "NCERT"] },
+        "academicLevel": { "type": "string", "enum": ["CLASS_10", "FIRST_PUC", "SECOND_PUC"] },
+        "stream": { "type": "string", "enum": ["NONE", "SCIENCE", "COMMERCE", "ARTS"] },
+        "subjects": { "type": "array" },
+        "onboarded": { "type": "boolean" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "lastStudyDate": { "type": "string" },
+        "dailyGoalMinutes": { "type": "integer" },
+        "todayFocusMinutes": { "type": "integer" },
+        "lastSubject": { "type": "string" },
+        "lastChapter": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "email", "board", "academicLevel", "stream", "subjects", "onboarded", "xp", "level", "streakDays", "dailyGoalMinutes", "todayFocusMinutes", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Student manual, AI-generated, or OCR-captured study note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "noteType": { "type": "string" },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "chapter", "title", "content", "noteType", "tags", "createdAt", "updatedAt"]
+    },
+    "QuizSession": {
+      "title": "QuizSession",
+      "description": "Completed random quiz, boss battle, or Lock In quiz session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string" },
+        "board": { "type": "string" },
+        "academicLevel": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "accuracyPercent": { "type": "integer" },
+        "xpEarned": { "type": "integer" },
+        "weakTopics": { "type": "array" },
+        "mistakesJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "board", "academicLevel", "subject", "chapter", "difficulty", "score", "totalQuestions", "accuracyPercent", "xpEarned", "weakTopics", "mistakesJson", "createdAt"]
+    },
+    "WeakTopic": {
+      "title": "WeakTopic",
+      "description": "Weak topic flagged from quiz mistakes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "topic": { "type": "string" },
+        "missCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "chapter", "topic", "missCount", "createdAt", "updatedAt"]
+    },
+    "LockInUpload": {
+      "title": "LockInUpload",
+      "description": "Uploaded textbook photo, note image, or PDF OCR metadata in Lock In workspace.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fileName": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "extractedText": { "type": "string" },
+        "detectedSubject": { "type": "string" },
+        "detectedChapter": { "type": "string" },
+        "questionNumbering": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fileName", "mimeType", "extractedText", "detectedSubject", "detectedChapter", "questionNumbering", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Persisted AI Tutor, Voice, Animated, or Lock In chat message.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "channel": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "role": { "type": "string" },
+        "content": { "type": "string" },
+        "modelUsed": { "type": "string" },
+        "attachmentLabel": { "type": "string" },
+        "aiGenerated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "channel", "conversationId", "role", "content", "modelUsed", "attachmentLabel", "aiGenerated", "createdAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Completed Pomodoro or custom focus study session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "modeType": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "subject": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "modeType", "durationMinutes", "subject", "completed", "createdAt"]
+    },
+    "YouTubeEntry": {
+      "title": "YouTubeEntry",
+      "description": "Saved or watched educational YouTube video/playlist.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "externalId": { "type": "string" },
+        "kind": { "type": "string" },
+        "title": { "type": "string" },
+        "channelTitle": { "type": "string" },
+        "description": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "publishedAt": { "type": "string" },
+        "url": { "type": "string" },
+        "boardContext": { "type": "string" },
+        "saved": { "type": "boolean" },
+        "watched": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "externalId", "kind", "title", "channelTitle", "description", "thumbnailUrl", "publishedAt", "url", "boardContext", "saved", "watched", "createdAt", "updatedAt"]
+    },
+    "CognitiveScore": {
+      "title": "CognitiveScore",
+      "description": "Gamified cognitive exercise score (memory, focus, logic, speed, pattern).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "exerciseType": { "type": "string" },
+        "score": { "type": "integer" },
+        "maxScore": { "type": "integer" },
+        "reactionMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "exerciseType", "score", "maxScore", "reactionMs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated student profile and study metrics"
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "User's study notes"
+    },
+    "/users/{userId}/quiz_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/QuizSession" },
+      "description": "User's quiz history"
+    },
+    "/users/{userId}/weak_topics/{topicId}": {
+      "schema": { "$ref": "#/entities/WeakTopic" },
+      "description": "User's tracked weak topics"
+    },
+    "/users/{userId}/lock_in_uploads/{uploadId}": {
+      "schema": { "$ref": "#/entities/LockInUpload" },
+      "description": "Lock In OCR upload metadata and extracted text"
+    },
+    "/users/{userId}/ai_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "AI Tutor, Voice, Animated, and Lock In message history"
+    },
+    "/users/{userId}/focus_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "Focus Mode completed sessions"
+    },
+    "/users/{userId}/youtube_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/YouTubeEntry" },
+      "description": "Saved YouTube videos/playlists and watch history"
+    },
+    "/users/{userId}/cognitive_scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/CognitiveScore" },
+      "description": "Cognitive drill scores"
+    }
+  }
+}
